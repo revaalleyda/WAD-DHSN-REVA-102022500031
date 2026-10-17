@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Manajemen Event - Telkom University</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="menu">
+    <div class="merek">Telkom University<small>Manajemen Event</small></div>
+    <a href="#" onclick="tampilDaftar(); return false;">Event</a>
+    <a class="kanan-menu" href="#" onclick="alert('Fitur login belum dibuat.'); return false;">Logout</a>
+</div>
+
+<div class="isi" id="app"></div>
+<div class="footer">
+    &copy; Telkom University &middot; Manajemen Event &middot;
+    <a href="#" onclick="resetData(); return false;" style="color:inherit">Reset data contoh</a>
+</div>
+
+<script>
+var KUNCI = "telu-event-data";
+var STATUS = ["Draft", "Dibuka", "Selesai"];
+
+var DATA_CONTOH = [
+    {id: 1, nama: "Workshop Laravel untuk Pemula", tanggal: "2026-11-15", lokasi: "Gedung Tokong Nanas", kapasitas: 100, status: "Dibuka", deskripsi: "Workshop pengenalan Laravel untuk mahasiswa yang baru belajar membuat website."},
+    {id: 2, nama: "Seminar Karier Dunia IT", tanggal: "2026-11-22", lokasi: "Auditorium Telkom University", kapasitas: 300, status: "Dibuka", deskripsi: "Seminar tentang peluang karier di bidang teknologi informasi."},
+    {id: 3, nama: "Workshop UI/UX Design", tanggal: "2026-11-29", lokasi: "Gedung Tokong Nanas", kapasitas: 80, status: "Dibuka", deskripsi: "Belajar dasar riset pengguna dan membuat desain antarmuka di Figma."},
+    {id: 4, nama: "Talkshow Startup Digital", tanggal: "2026-12-06", lokasi: "Aula Gedung Bangkit", kapasitas: 150, status: "Draft", deskripsi: "Talkshow bersama founder startup lokal."},
+    {id: 5, nama: "Workshop Data Analysis", tanggal: "2026-09-10", lokasi: "Lab Komputer", kapasitas: 50, status: "Selesai", deskripsi: "Pengolahan dan visualisasi data untuk pemula."},
+    {id: 6, nama: "Seminar Keamanan Siber", tanggal: "2026-09-20", lokasi: "Auditorium Telkom University", kapasitas: 250, status: "Selesai", deskripsi: "Mengenal ancaman siber dan cara mencegahnya."}
+];
+
+var events = muatData();
+var filterCari = "";
+var filterStatus = "";
+
+function muatData() {
+    try {
+        var tersimpan = localStorage.getItem(KUNCI);
+        if (tersimpan) return JSON.parse(tersimpan);
+    } catch (err) {}
+    return JSON.parse(JSON.stringify(DATA_CONTOH));
+}
+
+function simpanData() {
+    try { localStorage.setItem(KUNCI, JSON.stringify(events)); } catch (err) {}
+}
+
+function resetData() {
+    if (!confirm("Kembalikan semua data ke data contoh?")) return;
+    events = JSON.parse(JSON.stringify(DATA_CONTOH));
+    simpanData();
+    filterCari = filterStatus = "";
+    tampilDaftar("Data dikembalikan ke data contoh.");
+}
+
+function esc(s) {
+    return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function tgl(t) {
+    return new Date(t + "T00:00:00").toLocaleDateString("id-ID", {day: "numeric", month: "long", year: "numeric"});
+}
+
+function lencana(status) {
+    return '<span class="lencana lencana-' + status.toLowerCase() + '">' + esc(status) + '</span>';
+}
+
+function cariEvent(id) {
+    for (var i = 0; i < events.length; i++) if (events[i].id == id) return events[i];
+    return null;
+}
+
+function pesanHtml(pesan) {
+    return pesan ? '<div class="pesan">' + esc(pesan) + '</div>' : "";
+}
+
+function opsiStatus(dipilih) {
+    return STATUS.map(function (s) {
+        return "<option" + (s == dipilih ? " selected" : "") + ">" + s + "</option>";
+    }).join("");
+}
+
+var app = document.getElementById("app");
+
+function tampilDaftar(pesan) {
+    var hitung = function (s) { return events.filter(function (e) { return e.status == s; }).length; };
+
+    app.innerHTML =
+        pesanHtml(pesan) +
+        '<h1>Data Event</h1>' +
+        '<div class="kartu-row">' +
+            '<div class="kartu"><b>' + events.length + '</b>Total event</div>' +
+            '<div class="kartu"><b>' + hitung("Dibuka") + '</b>Sedang dibuka</div>' +
+            '<div class="kartu"><b>' + hitung("Draft") + '</b>Draft</div>' +
+            '<div class="kartu"><b>' + hitung("Selesai") + '</b>Selesai</div>' +
+        '</div>' +
+        '<p><a class="tombol" href="#" onclick="tampilForm(); return false;">+ Tambah Event</a></p>' +
+        '<form class="filter" onsubmit="return false;">' +
+            'Cari: <input type="text" id="cari" placeholder="Nama event" value="' + esc(filterCari) + '" oninput="ubahFilter()"> ' +
+            'Status: <select id="status" onchange="ubahFilter()"><option value="">Semua</option>' + opsiStatus(filterStatus) + '</select> ' +
+            '<button class="tombol tombol-abu" type="button" onclick="resetFilter()">Reset</button>' +
+        '</form>' +
+        '<div id="tabel-area"></div>';
+
+    isiTabel();
+}
+
+function isiTabel() {
+    var hasil = events.filter(function (e) {
+        return e.nama.toLowerCase().indexOf(filterCari.toLowerCase()) != -1 &&
+               (filterStatus == "" || e.status == filterStatus);
+    });
+    hasil.sort(function (a, b) { return a.tanggal < b.tanggal ? 1 : -1; });
+
+    var baris = hasil.map(function (e, i) {
+        return '<tr>' +
+            '<td>' + (i + 1) + '</td>' +
+            '<td>' + esc(e.nama) + '</td>' +
+            '<td>' + tgl(e.tanggal) + '</td>' +
+            '<td>' + esc(e.lokasi) + '</td>' +
+            '<td>' + e.kapasitas + '</td>' +
+            '<td>' + lencana(e.status) + '</td>' +
+            '<td>' +
+                '<a href="#" onclick="tampilDetail(' + e.id + '); return false;">Detail</a> | ' +
+                '<a href="#" onclick="tampilForm(' + e.id + '); return false;">Edit</a> | ' +
+                '<a class="hapus" href="#" onclick="hapusEvent(' + e.id + '); return false;">Hapus</a>' +
+            '</td></tr>';
+    }).join("");
+
+    if (!baris) baris = '<tr><td colspan="7" class="kosong">Tidak ada event yang cocok.</td></tr>';
+
+    document.getElementById("tabel-area").innerHTML =
+        '<table><tr><th>No</th><th>Nama Event</th><th>Tanggal</th><th>Lokasi</th><th>Kapasitas</th><th>Status</th><th>Aksi</th></tr>' +
+        baris + '</table>' +
+        '<p class="jumlah">Menampilkan ' + hasil.length + ' dari ' + events.length + ' event</p>';
+}
+
+function ubahFilter() {
+    filterCari = document.getElementById("cari").value;
+    filterStatus = document.getElementById("status").value;
+    isiTabel();
+}
+
+function resetFilter() {
+    filterCari = filterStatus = "";
+    tampilDaftar();
+}
+
+function tampilDetail(id, pesan) {
+    var e = cariEvent(id);
+    if (!e) return tampilDaftar();
+
+    app.innerHTML =
+        pesanHtml(pesan) +
+        '<h1>Detail Event</h1>' +
+        '<div class="kartu-row">' +
+            '<div class="kartu"><b>' + e.kapasitas + '</b>Kapasitas</div>' +
+            '<div class="kartu"><b>' + new Date(e.tanggal + "T00:00:00").toLocaleDateString("id-ID", {day: "numeric", month: "short"}) + '</b>' + e.tanggal.slice(0, 4) + '</div>' +
+            '<div class="kartu"><b>' + esc(e.status) + '</b>Status</div>' +
+        '</div>' +
+        '<table class="tabel-detail">' +
+            '<tr><th>Nama Event</th><td>' + esc(e.nama) + '</td></tr>' +
+            '<tr><th>Tanggal</th><td>' + tgl(e.tanggal) + '</td></tr>' +
+            '<tr><th>Lokasi</th><td>' + esc(e.lokasi) + '</td></tr>' +
+            '<tr><th>Kapasitas</th><td>' + e.kapasitas + ' orang</td></tr>' +
+            '<tr><th>Status</th><td>' + lencana(e.status) + '</td></tr>' +
+            '<tr><th>Deskripsi</th><td>' + esc(e.deskripsi).replace(/\n/g, "<br>") + '</td></tr>' +
+        '</table>' +
+        '<p>' +
+            '<a class="tombol" href="#" onclick="tampilForm(' + e.id + '); return false;">Edit</a> ' +
+            '<a class="tombol tombol-gelap" href="#" onclick="hapusEvent(' + e.id + '); return false;">Hapus Event</a> ' +
+            '<a class="tombol tombol-abu" href="#" onclick="tampilDaftar(); return false;">Kembali</a>' +
+        '</p>';
+}
+
+function tampilForm(id) {
+    var edit = id !== undefined;
+    var e = edit ? cariEvent(id) : {nama: "", tanggal: "", lokasi: "", kapasitas: "", status: "Draft", deskripsi: ""};
+    if (edit && !e) return tampilDaftar();
+
+    app.innerHTML =
+        '<h1>' + (edit ? "Edit Event" : "Tambah Event") + '</h1>' +
+        '<div class="dua-kolom">' +
+            '<div class="kiri">' +
+                '<div id="error-area"></div>' +
+                '<form id="form-event">' +
+                    '<label>Nama Event</label>' +
+                    '<input type="text" name="nama" value="' + esc(e.nama) + '" placeholder="Contoh: Workshop Laravel" required>' +
+                    '<label>Tanggal</label>' +
+                    '<input type="date" name="tanggal" value="' + esc(e.tanggal) + '" required>' +
+                    '<label>Lokasi</label>' +
+                    '<input type="text" name="lokasi" value="' + esc(e.lokasi) + '" placeholder="Contoh: Gedung Tokong Nanas" required>' +
+                    '<label>Kapasitas (orang)</label>' +
+                    '<input type="number" name="kapasitas" min="1" value="' + esc(e.kapasitas) + '" placeholder="Contoh: 100" required>' +
+                    '<label>Status</label>' +
+                    '<select name="status">' + opsiStatus(e.status) + '</select>' +
+                    '<label>Deskripsi</label>' +
+                    '<textarea name="deskripsi" rows="4" placeholder="Penjelasan singkat tentang event">' + esc(e.deskripsi) + '</textarea>' +
+                    '<button class="tombol" type="submit">' + (edit ? "Simpan Perubahan" : "Simpan") + '</button> ' +
+                    '<a class="tombol tombol-abu" href="#" id="batal">Batal</a>' +
+                '</form>' +
+            '</div>' +
+            '<div class="kanan">' +
+                '<h3>Panduan Pengisian</h3>' +
+                '<ul class="catatan">' +
+                    '<li>Nama event dibuat singkat dan jelas.</li>' +
+                    '<li>Kapasitas adalah jumlah maksimal peserta.</li>' +
+                    '<li>Pilih <b>Draft</b> jika event belum siap dibuka.</li>' +
+                    '<li>Pilih <b>Dibuka</b> agar pendaftaran bisa dimulai.</li>' +
+                    '<li>Pilih <b>Selesai</b> jika event sudah lewat.</li>' +
+                '</ul>' +
+            '</div>' +
+        '</div>';
+
+    document.getElementById("batal").onclick = function (ev) {
+        ev.preventDefault();
+        edit ? tampilDetail(id) : tampilDaftar();
+    };
+
+    document.getElementById("form-event").onsubmit = function (ev) {
+        ev.preventDefault();
+        var f = ev.target;
+        var kapasitas = parseInt(f.kapasitas.value, 10);
+
+        if (!f.nama.value.trim() || !f.lokasi.value.trim()) {
+            document.getElementById("error-area").innerHTML = '<div class="pesan pesan-error">Nama dan lokasi tidak boleh kosong.</div>';
+            return;
+        }
+        if (!(kapasitas >= 1)) {
+            document.getElementById("error-area").innerHTML = '<div class="pesan pesan-error">Kapasitas minimal 1 orang.</div>';
+            return;
+        }
+
+        var baru = {
+            nama: f.nama.value.trim(),
+            tanggal: f.tanggal.value,
+            lokasi: f.lokasi.value.trim(),
+            kapasitas: kapasitas,
+            status: f.status.value,
+            deskripsi: f.deskripsi.value.trim()
+        };
+
+        if (edit) {
+            for (var k in baru) e[k] = baru[k];
+            simpanData();
+            tampilDetail(id, "Perubahan berhasil disimpan.");
+        } else {
+            var idMax = 0;
+            events.forEach(function (x) { if (x.id > idMax) idMax = x.id; });
+            baru.id = idMax + 1;
+            events.push(baru);
+            simpanData();
+            tampilDaftar("Event berhasil ditambahkan.");
+        }
+    };
+}
+
+function hapusEvent(id) {
+    if (!confirm("Yakin hapus event ini?")) return;
+    events = events.filter(function (e) { return e.id != id; });
+    simpanData();
+    tampilDaftar("Event berhasil dihapus.");
+}
+
+tampilDaftar();
+</script>
+
+</body>
+</html>

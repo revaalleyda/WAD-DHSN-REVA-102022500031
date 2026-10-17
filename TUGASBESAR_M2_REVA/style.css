@@ -1,0 +1,241 @@
+body {
+    background-color: #f5f5f5; 
+    font-family: Arial, sans-serif;
+    color: #2b2b2b;
+    margin: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.menu {
+    background-color: #e31e24; 
+    padding: 0 24px;
+    display: flex;
+    align-items: center;
+}
+
+.menu a {
+    color: #ffffff;
+    text-decoration: none;
+    padding: 18px 14px;
+}
+
+.menu a:hover {
+    background-color: #b3151b; 
+}
+
+.merek {
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 18px;
+    margin-right: 24px;
+}
+
+.merek small {
+    display: block;
+    font-size: 11px;
+    font-weight: normal;
+}
+
+.kanan-menu {
+    margin-left: auto; 
+}
+
+
+.isi {
+    background-color: #ffffff;
+    max-width: 1000px;
+    margin: 24px auto;
+    padding: 28px;
+    border-radius: 8px;
+}
+
+h1 {
+    color: #e31e24; 
+    margin-top: 0;
+}
+
+.footer {
+    text-align: center;
+    color: #6b7280;
+    font-size: 12px;
+    padding: 12px 0 28px;
+}
+
+.tombol {
+    display: inline-block;
+    background-color: #e31e24;
+    color: #ffffff;
+    border: 0;
+    border-radius: 4px;
+    padding: 9px 16px;
+    font-size: 14px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.tombol:hover {
+    background-color: #b3151b;
+}
+
+.tombol-abu {
+    background-color: #6b7280; 
+}
+
+.tombol-gelap {
+    background-color: #2b2b2b; 
+}
+
+.kartu-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+
+.kartu {
+    flex: 1;
+    min-width: 130px;
+    border: 1px solid #dddddd;
+    border-top: 4px solid #e31e24;
+    border-radius: 6px;
+    padding: 12px;
+    text-align: center;
+    font-size: 13px;
+}
+
+.kartu b {
+    display: block;
+    font-size: 26px;
+    color: #e31e24;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 12px 0;
+}
+
+th, td {
+    border: 1px solid #dddddd;
+    padding: 9px;
+    text-align: left;
+}
+
+th {
+    background-color: #2b2b2b; 
+    color: #ffffff;
+}
+
+.tabel-detail th {
+    width: 180px;
+}
+
+.kosong {
+    text-align: center;
+    color: #6b7280;
+}
+
+td a {
+    color: #e31e24;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.lencana {
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.lencana-dibuka {
+    background-color: #fdecec;
+    color: #b3151b;
+}
+
+.lencana-draft {
+    background-color: #eeeeee;
+    color: #6b7280;
+}
+
+.lencana-selesai {
+    background-color: #2b2b2b;
+    color: #ffffff;
+}
+
+label {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+input[type=text], input[type=date], input[type=number], select, textarea {
+    width: 100%;
+    padding: 9px;
+    margin: 4px 0 14px;
+    border: 1px solid #cccccc;
+    border-radius: 4px;
+    font-family: inherit;
+}
+
+.filter {
+    background-color: #f5f5f5;
+    padding: 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.filter input, .filter select {
+    width: auto; 
+    margin: 0 10px 0 4px;
+}
+
+.dua-kolom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 28px;
+}
+
+.kiri {
+    flex: 2;
+    min-width: 280px;
+}
+
+.kanan {
+    flex: 1;
+    min-width: 240px;
+    background-color: #fdecec;
+    padding: 4px 18px 14px;
+    border-radius: 6px;
+    align-self: flex-start;
+}
+
+.catatan {
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+
+.jumlah {
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.hidden {
+    display: none;
+}
+
+.pesan {
+    background-color: #ecfdf5; 
+    color: #065f46;
+    padding: 10px 14px;
+    border-radius: 4px;
+    margin-bottom: 16px;
+}
+
+.pesan-error {
+    background-color: #fdecec; 
+    color: #b3151b;
+}
